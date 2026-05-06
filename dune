@@ -1,8 +1,12 @@
 (executable
-	 (name dessin)
-	 (libraries graphics))
-(ocamllex (modules lexer))
+ (name dessin)
+ (libraries graphics)
+ (modules dessin lexer parser ast))
+
+(ocamllex
+ (modules lexer))
+
 (menhir
-  (modules parser)
-  (infer true)
-  (flags --explain --dump))
+ (modules parser)
+ (infer true)
+ (flags --explain --dump))
