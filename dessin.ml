@@ -1,38 +1,37 @@
-(* Ce fichier contient une brève démo de la bibliothèque Graphics d'OCaml.
- * Il n'est pas utile de le conserver dans la version finale du projet.
- *
- * Voir la doc de la bibliothèque Graphics pour plus de détails
- * https://ocaml.org/manual/4.07/libref/Graphics.html
- *)
-open Graphics
+(*Recupere le numero de ligne dans les messages d'erreurs*)
+let lire_position lexbuf =
+  let pos = Lexing.lexeme_start_p lexbuf in
+  Printf.sprintf "ligne %d, colonne %d"
+    pos.pos_lnum
+    (pos.pos_cnum - pos.pos_bol + 1)
+
+(*Lit le fichier et le parse*)
+let analyser_fichier nom_fichier =
+  let canal = open_in nom_fichier in
+  let lexbuf = Lexing.from_channel canal in
+  Lexing.set_filename lexbuf nom_fichier;
+  try
+    let prog = Parser.programme Lexer.lire_token lexbuf in
+    close_in canal;
+    prog
+  with
+  | Lexer.Erreur_lexicale message ->
+      close_in canal;
+      Printf.eprintf "Erreur lexicale (%s) : %s\n"
+        (lire_position lexbuf) message;
+      exit 1
+  | Parser.Error ->
+      close_in canal;
+      Printf.eprintf "Erreur de syntaxe (%s) pres de \"%s\"\n"
+        (lire_position lexbuf) (Lexing.lexeme lexbuf);
+      exit 1
 
 let () =
-  (* Ouverture d'une fenêtre graphique *)
-  open_graph " 800x800"; (* Attention à l'espace au début *)
-  set_window_title "Exemple d'utilisation de Graphics";
-
-  (* Taille et couleur du trait. *)
-  set_line_width 5;
-  set_color blue;
-
-  (* Déplace le curseur aux coordonnées (400, 400) sans dessiner *)
-  moveto 400 400;
-
-  (* Trace trois lignes en coordonnées absolues avec [Graphics.lineto] *)
-  lineto 600 300;
-  lineto 500 500;
-  lineto 200 400;
-
-  (* Trace une ligne de longueur 100 et d'angle 45 degrés,
-   * en coordonnées relatives avec [Graphics.rlineto]
-   *)
-  set_color red;
-  let angle = 45. *. Float.pi /. 180. in (* angle en radians *)
-  let distance = 100. in
-  let dx = int_of_float (distance *. cos angle) in
-  let dy = int_of_float (distance *. sin angle) in
-  rlineto dx dy;
-
-  (* Attend l'appui d'une touche et ferme la fenêtre *)
-  ignore(read_key ());
-  close_graph ()
+  if Array.length Sys.argv < 2 then begin
+    Printf.eprintf "Usage: %s <fichier.dessin>\n" Sys.argv.(0);
+    exit 1
+  end;
+  let prog = analyser_fichier Sys.argv.(1) in
+  Printf.printf "Analyse ok: %d instructions trouvees\n"
+    (List.length prog);
+  Printf.printf "L'interpreteur a ajouter par youssef\n"
