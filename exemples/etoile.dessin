@@ -1,0 +1,12 @@
+BaisserPinceau;
+CouleurPinceau rouge;
+LargeurPinceau 2;
+Repeter 10 Fois
+Debut
+  Tourner 36;
+  Repeter 5 Fois
+  Debut
+    Avancer 80;
+    Tourner 72;
+  Fin;
+Fin;

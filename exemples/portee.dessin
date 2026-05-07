@@ -1,0 +1,10 @@
+Var x = 100;
+BaisserPinceau;
+Avancer x;
+Tourner 90;
+Debut
+  Var x = 50;
+  Avancer x;
+Fin;
+Tourner 90;
+Avancer x;

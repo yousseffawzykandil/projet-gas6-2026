@@ -1,0 +1,13 @@
+Var n = 6;
+Var i = 0;
+BaisserPinceau;
+Tant que i < n Faire
+Debut
+  Si i == 0 || i == 2 || i == 4 Alors
+    CouleurPinceau bleu
+  Sinon
+    CouleurPinceau rouge;
+  Avancer 80;
+  Tourner 60;
+  i = i + 1;
+Fin;
