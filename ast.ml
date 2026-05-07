@@ -1,10 +1,11 @@
-(*Une expression: soit un nombre soit une operation entre deux expressions. *)
-type expr = | Nombre of int | OpBinaire of operateur*expr*expr
+type operateur = Plus | Moins | Mult | Divise
 
-and operateur = Plus | Moins | Mult | Divise
+type expr = 
+    | Nombre of int
+    | Variable of string
+    | OpBinaire of operateur * expr * expr
 
-(*Une couleur est soit une constante du language soit un code hex*)
-type couleur = 
+type couleur =
     | Noir
     | Rouge
     | Bleu
@@ -12,15 +13,14 @@ type couleur =
     | Jaune
     | Hex of int
 
-
-(*Les instructions du language*)
-type instruction = | BaisserPinceau
+type instruction =
+    | BaisserPinceau
     | LeverPinceau
     | Avancer of expr
     | Tourner of expr
-    | CouleurPinceau of couleur 
+    | CouleurPinceau of couleur
     | LargeurPinceau of expr
+    | DeclVar of string * expr option
+    | Affectation of string * expr
 
-
-(*Un programme est juste une liste d'instructions.*)
 type programme = instruction list
