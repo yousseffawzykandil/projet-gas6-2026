@@ -8,9 +8,9 @@ and operateur = Plus | Moins | Mult | Divise
 type condition =
     | Bool of bool
     | Comparaison of comparateur * expr * expr
-    | Et of cond * cond
-    | Ou of cond * cond
-    | Non of cond
+    | Et of condition * condition
+    | Ou of condition * condition
+    | Non of condition
 
 and comparateur = Egal | Different | Inf | InfEgal | Sup | SupEgal
 
@@ -31,8 +31,8 @@ type instruction =
     | LargeurPinceau of expr
     | DeclVar of string * expr option
     | Affectation of string * expr
-    | Si of cond * instruction * instruction option
-    | TantQue of cond * instruction
+    | Si of condition * instruction * instruction option
+    | TantQue of condition * instruction
     | Repeter of expr * instruction
     | Bloc of instruction list
 

@@ -94,6 +94,10 @@ let executer_instruction etat = function
   | DeclVar (x, None) -> declarer_var x None
   | DeclVar (x, Some e) -> declarer_var x (Some (evaluer_expr e))
   | Affectation (x, e) -> affecter_var x (evaluer_expr e)
+  | Si (_, _, _) -> ()
+  | TantQue (_, _) -> ()
+  | Repeter (_, _) -> ()
+  | Bloc _ -> ()
 
 (* --- 4. Plomberie (Lexer/Parser) et Main --- *)
 let lire_position lexbuf =

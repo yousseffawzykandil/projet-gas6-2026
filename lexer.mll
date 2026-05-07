@@ -29,6 +29,15 @@ rule lire_token = parse
   | '/' { DIV }
   | '(' { PAR_OUVR }
   | ')' { PAR_FERM }
+  | "==" { EGAL_EGAL }
+  | "!=" { DIFFERENT }
+  | "<=" { INF_EGAL }
+  | ">=" { SUP_EGAL }
+  | '<'  { INF }
+  | '>'  { SUP }
+  | "&&" { ET }
+  | "||" { OU }
+  | '!'  { NON }
   | '=' { EGAL }
   | "BaisserPinceau" { BAISSER_PINCEAU }
   | "LeverPinceau" { LEVER_PINCEAU }
@@ -37,6 +46,18 @@ rule lire_token = parse
   | "CouleurPinceau" { COULEUR_PINCEAU }
   | "LargeurPinceau" { LARGEUR_PINCEAU }
   | "Var" { VAR }
+  | "Si" { SI }
+  | "Alors" { ALORS }
+  | "Sinon" { SINON }
+  | "Tant" { TANT }
+  | "que" { QUE }
+  | "Faire" { FAIRE }
+  | "Repeter" { REPETER }
+  | "Fois" { FOIS_KW }
+  | "Debut" { DEBUT }
+  | "Fin" { FIN }
+  | "vrai" { VRAI }
+  | "faux" { FAUX }
   | "noir" { COULEUR_NOIR }
   | "rouge" { COULEUR_ROUGE }
   | "bleu" { COULEUR_BLEU }
