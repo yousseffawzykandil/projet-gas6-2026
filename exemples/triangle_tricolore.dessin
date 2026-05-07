@@ -1,0 +1,10 @@
+LargeurPinceau 5;
+CouleurPinceau vert;
+BaisserPinceau;
+Avancer 150;
+Tourner 120;
+CouleurPinceau bleu;
+Avancer 150;
+Tourner 120;
+CouleurPinceau FF1493;
+Avancer 150;

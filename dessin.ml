@@ -61,9 +61,10 @@ let executer_instruction etat = function
   | LeverPinceau   -> etat.pinceau_baisse <- false
   | Avancer e      -> avancer etat (float_of_int (evaluer_expr e))
   | Tourner e      -> etat.angle <- etat.angle +. float_of_int (evaluer_expr e)
+  | CouleurPinceau _ -> ()
+  | LargeurPinceau _ -> ()
 
-(* --- Fonctions utilitaires fournies --- *)
-
+(*Fonctions utilitaires fournies*)
 let lire_position lexbuf =
   let pos = lexbuf.Lexing.lex_curr_p in
   Printf.sprintf "Ligne %d, colonne %d" 

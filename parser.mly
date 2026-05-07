@@ -3,7 +3,10 @@
 %}
 
 %token <int> NOMBRE
+%token <int> HEXCODE
 %token BAISSER_PINCEAU LEVER_PINCEAU AVANCER TOURNER
+%token COULEUR_PINCEAU LARGEUR_PINCEAU
+%token COULEUR_NOIR COULEUR_ROUGE COULEUR_BLEU COULEUR_VERT COULEUR_JAUNE
 %token POINT_VIRGULE
 %token PLUS MOINS FOIS DIV
 %token PAR_OUVR PAR_FERM
@@ -27,7 +30,17 @@ instruction:
   | BAISSER_PINCEAU{BaisserPinceau}
   | LEVER_PINCEAU{LeverPinceau}
   | AVANCER e = expression{Avancer e}
-  | TOURNER e = expression{Tourner e} 
+  | TOURNER e = expression{Tourner e}
+  | COULEUR_PINCEAU c = couleur{CouleurPinceau c}
+  | LARGEUR_PINCEAU e = expression{LargeurPinceau e}
+
+couleur:
+  | COULEUR_NOIR{Noir}
+  | COULEUR_ROUGE{Rouge}
+  | COULEUR_BLEU{Bleu}
+  | COULEUR_VERT{Vert}
+  | COULEUR_JAUNE{Jaune}
+  | h = HEXCODE{Hex h}
 
 expression:
   | n = NOMBRE{Nombre n}
