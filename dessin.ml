@@ -2,26 +2,44 @@ open Ast
 
 exception Erreur_execution of string
 
-(* --- 1. Gestion de la mémoire (Variables) --- *)
-let env : (string, int option) Hashtbl.t = Hashtbl.create 16
+let env : (string, int option) Hashtbl.t list ref =
+  ref [Hashtbl.create 16]
+
+let nouvelle_portee () =
+  env := Hashtbl.create 8 :: !env
+
+let fermer_portee () =
+  match !env with
+  | _ :: reste -> env := reste
+  | [] -> failwith "fermer_portee : pile vide"
+
+let rec chercher_dans_portees scopes nom =
+  match scopes with
+  | [] -> None
+  | s :: reste ->
+      match Hashtbl.find_opt s nom with
+      | Some v -> Some (s, v)
+      | None -> chercher_dans_portees reste nom
 
 let lire_var nom =
-  match Hashtbl.find_opt env nom with
+  match chercher_dans_portees !env nom with
   | None -> raise (Erreur_execution (Printf.sprintf "variable non declaree : %s" nom))
-  | Some None -> raise (Erreur_execution (Printf.sprintf "variable non initialisee : %s" nom))
-  | Some (Some v) -> v
+  | Some (_, None) -> raise (Erreur_execution (Printf.sprintf "variable non initialisee : %s" nom))
+  | Some (_, Some v) -> v
 
 let declarer_var nom valeur =
-  if Hashtbl.mem env nom then
-    raise (Erreur_execution (Printf.sprintf "variable deja declaree : %s" nom));
-  Hashtbl.add env nom valeur
+  match !env with
+  | [] -> failwith "declarer_var : pas de portee"
+  | portee_actuelle :: _ ->
+      if Hashtbl.mem portee_actuelle nom then
+        raise (Erreur_execution (Printf.sprintf "variable deja declaree dans cette portee : %s" nom));
+      Hashtbl.add portee_actuelle nom valeur
 
 let affecter_var nom valeur =
-  if not (Hashtbl.mem env nom) then
-    raise (Erreur_execution (Printf.sprintf "affectation a une variable non declaree : %s" nom));
-  Hashtbl.replace env nom (Some valeur)
+  match chercher_dans_portees !env nom with
+  | None -> raise (Erreur_execution (Printf.sprintf "affectation a une variable non declaree : %s" nom))
+  | Some (portee, _) -> Hashtbl.replace portee nom (Some valeur)
 
-(* --- 2. État et configuration --- *)
 let taille_canevas = 800
 
 type etat = {
@@ -68,7 +86,6 @@ let avancer etat distance =
   etat.x <- nx;
   etat.y <- ny
 
-(* --- 3. Interpréteur --- *)
 let rec evaluer_expr = function
   | Nombre n -> n
   | Variable x -> lire_var x
@@ -81,25 +98,50 @@ let rec evaluer_expr = function
       | Mult -> v1 * v2
       | Divise -> if v2 = 0 then raise (Erreur_execution "division par zero") else v1 / v2
 
-let executer_instruction etat = function
+let rec evaluer_cond = function
+  | Bool b -> b
+  | Non c -> not (evaluer_cond c)
+  | Et (c1, c2) -> evaluer_cond c1 && evaluer_cond c2
+  | Ou (c1, c2) -> evaluer_cond c1 || evaluer_cond c2
+  | Comparaison (op, e1, e2) ->
+      let v1 = evaluer_expr e1 in
+      let v2 = evaluer_expr e2 in
+      match op with
+      | Egal -> v1 = v2
+      | Different -> v1 <> v2
+      | Inf -> v1 < v2
+      | InfEgal -> v1 <= v2
+      | Sup -> v1 > v2
+      | SupEgal -> v1 >= v2
+
+let rec executer_instruction etat = function
   | BaisserPinceau -> etat.pinceau_baisse <- true
   | LeverPinceau -> etat.pinceau_baisse <- false
   | Avancer e -> avancer etat (float_of_int (evaluer_expr e))
   | Tourner e -> etat.angle <- etat.angle +. float_of_int (evaluer_expr e)
   | CouleurPinceau c -> etat.couleur <- couleur_vers_int c
-  | LargeurPinceau e -> 
+  | LargeurPinceau e ->
       let l = evaluer_expr e in
-      if l < 1 then raise (Erreur_execution "largeur < 1");
+      if l < 1 then raise (Erreur_execution "largeur de pinceau < 1");
       etat.largeur <- l
   | DeclVar (x, None) -> declarer_var x None
   | DeclVar (x, Some e) -> declarer_var x (Some (evaluer_expr e))
   | Affectation (x, e) -> affecter_var x (evaluer_expr e)
-  | Si (_, _, _) -> ()
-  | TantQue (_, _) -> ()
-  | Repeter (_, _) -> ()
-  | Bloc _ -> ()
+  | Si (c, i_alors, opt_sinon) ->
+      if evaluer_cond c then executer_instruction etat i_alors
+      else (match opt_sinon with Some i_sinon -> executer_instruction etat i_sinon | None -> ())
+  | TantQue (c, i) ->
+      while evaluer_cond c do executer_instruction etat i done
+  | Repeter (e, i) ->
+      let n = evaluer_expr e in
+      for _ = 1 to n do executer_instruction etat i done
+  | Bloc instrs ->
+      nouvelle_portee ();
+      (try
+        List.iter (executer_instruction etat) instrs;
+        fermer_portee ()
+      with e -> fermer_portee (); raise e)
 
-(* --- 4. Plomberie (Lexer/Parser) et Main --- *)
 let lire_position lexbuf =
   let pos = lexbuf.Lexing.lex_curr_p in
   Printf.sprintf "Ligne %d, col %d" pos.pos_lnum (pos.pos_cnum - pos.pos_bol + 1)
